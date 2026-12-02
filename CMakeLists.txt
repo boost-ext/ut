@@ -6,11 +6,12 @@
 #
 option(BOOST_UT_DISABLE_MODULE "Disable ut module" ON)
 
-if(NOT BOOST_UT_DISABLE_MODULE)
-  cmake_minimum_required(VERSION 4.0.0)
+if(BOOST_UT_DISABLE_MODULE)
+  cmake_minimum_required(VERSION 3.21...4.5)
 else()
-  cmake_minimum_required(VERSION 3.21...3.25)
+  cmake_minimum_required(VERSION 4.0...4.5)
 endif()
+
 project(
   ut
   VERSION 2.3.1
@@ -74,6 +75,10 @@ install(
 if(BOOST_UT_DISABLE_MODULE)
   target_compile_definitions(ut INTERFACE BOOST_UT_DISABLE_MODULE)
 else()
+  if(NOT CMAKE_CXX_STDLIB_MODULES_JSON AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.5.0")
+    message(FATAL_ERROR "CMAKE_CXX_STDLIB_MODULES_JSON is not supported by your toolchain!")
+  endif()
+
   include(GNUInstallDirs)
 
   add_library(ut_module)
@@ -114,6 +119,7 @@ endif()
 
 # Note: now we can use the target Boost::ut
 include(cmake/AddCustomCommandOrTest.cmake)
+enable_testing()
 
 if(BOOST_UT_BUILD_BENCHMARKS)
   add_subdirectory(benchmark)
@@ -122,7 +128,5 @@ if(BOOST_UT_BUILD_EXAMPLES)
   add_subdirectory(example)
 endif()
 if(BOOST_UT_BUILD_TESTS)
-  enable_testing()
-
   add_subdirectory(test)
 endif()

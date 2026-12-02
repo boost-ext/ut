@@ -4,7 +4,7 @@
 # Distributed under the Boost Software License, Version 1.0.
 # (See accompanying file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 #
-find_program(BOOST_UT_MEMORYCHECK_COMMAND valgrind)
+find_program(BOOST_UT_MEMORYCHECK_COMMAND valgrind QUIET)
 
 function(example file target)
   add_executable(boost_ut_${target} ${file}.cpp)
@@ -28,14 +28,16 @@ endfunction()
 # When https://gitlab.kitware.com/cmake/cmake/-/work_items/20851 is complete,
 # simply read CMAKE_CXX_STANDARD_LIBRARY variable
 include(CheckCXXSourceCompiles)
-check_cxx_source_compiles([[
+check_cxx_source_compiles(
+  [[
   #include <version>
   #ifndef __GLIBCXX__
     #error "not libstdc++"
   #endif
   int main(){}
   ]]
- using_glibcxx)
+  using_glibcxx
+)
 
 example(cfg/printer printer)
 example(cfg/runner runner)
@@ -43,19 +45,16 @@ example(cfg/reporter reporter)
 
 if(using_glibcxx)
   # parallel_runner uses <execution>, for which libstdc++ requires TBB
-  find_package(TBB)
+  find_package(TBB QUIET)
   if(TBB_FOUND)
     example(cfg/parallel_runner parallel_runner)
     target_link_libraries(boost_ut_parallel_runner PRIVATE TBB::tbb)
   else()
-    message(AUTHOR_WARNING 
-      "Disabling example/parallel_runner, as it requires TBB when using libstdc++, "
-      "but TBB could not be found")
+    message(AUTHOR_WARNING "Disabling example/parallel_runner, as it requires TBB when using libstdc++, " "but TBB could not be found")
   endif()
 else()
-    example(cfg/parallel_runner parallel_runner)
+  example(cfg/parallel_runner parallel_runner)
 endif()
-
 
 if(NOT WIN32)
   example(abort abort)

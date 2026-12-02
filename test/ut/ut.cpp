@@ -847,7 +847,7 @@ int main() {  // NOLINT(readability-function-size)
       test_assert(6 == reporter.tests_.pass);
       test_assert(6 == reporter.tests_.fail);
       test_assert(1 == reporter.tests_.skip);
-      
+
       /*run.on(events::test<test_assertions>{.type = "test",
                                            .name = "fatal",
                                            .location = {},
@@ -931,11 +931,11 @@ int main() {  // NOLINT(readability-function-size)
       int run_count{};
 
       skip / "skipped range"_test = [&](auto) { ++run_count; } |
-                                   std::vector{1, 2};
+                                    std::vector{1, 2};
       skip / "skipped tuple"_test = [&](auto) { ++run_count; } |
-                                   std::tuple{42, 'x'};
+                                    std::tuple{42, 'x'};
       skip / "skipped types"_test = [&]<class T>() { ++run_count; } |
-                                   std::tuple<int, char>{};
+                                    std::tuple<int, char>{};
 
       test_assert(0 == run_count);
       test_assert(std::empty(test_cfg.run_calls));
@@ -952,21 +952,21 @@ int main() {  // NOLINT(readability-function-size)
       test_cfg = fake_cfg{};
       int run_count{};
 
-      tag("tag1") / tag("tag2") / "tagged range"_test = [&](auto) {
-        ++run_count;
-      } | std::array{1, 2};
+      tag("tag1") / tag("tag2") /
+          "tagged range"_test = [&](auto) { ++run_count; } | std::array{1, 2};
       tag("tag1") / tag("tag2") / "tagged tuple"_test = [&](auto) {
         ++run_count;
       } | std::tuple{42, 'x'};
       tag("tag1") / "empty range"_test = [&](auto) { ++run_count; } |
-                                       std::vector<int>{};
+                                         std::vector<int>{};
       tag("tag1") / "empty tuple"_test = [&]<class T>() { ++run_count; } |
-                                       std::tuple<>{};
+                                         std::tuple<>{};
 
       test_assert(4 == run_count);
       test_assert(4 == std::size(test_cfg.run_calls));
       for (const auto& call : test_cfg.run_calls) {
-        test_assert((std::vector<std::string_view>{"tag1", "tag2"} == call.tag));
+        test_assert(
+            (std::vector<std::string_view>{"tag1", "tag2"} == call.tag));
       }
       test_assert(std::empty(test_cfg.skip_calls));
     }
