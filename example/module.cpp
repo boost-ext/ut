@@ -7,6 +7,8 @@
 //
 import boost.ut;
 
+import std;
+
 int main() {
   using namespace boost::ut;
 
