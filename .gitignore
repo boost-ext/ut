@@ -4,6 +4,7 @@ build*
 /.vs
 /checks.json
 /.vscode
+stagedir/
 install*/
 cmake_build*/
 compile_commands.json

@@ -9,7 +9,7 @@ option(BOOST_UT_DISABLE_MODULE "Disable ut module" ON)
 if(NOT BOOST_UT_DISABLE_MODULE)
   cmake_minimum_required(VERSION 4.0...4.5)
 else()
-  cmake_minimum_required(VERSION 3.21...3.31) # TODO(CK): why not ...4.5?
+  cmake_minimum_required(VERSION 3.21...4.5)
 endif()
 
 project(
