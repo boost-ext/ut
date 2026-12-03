@@ -2018,7 +2018,7 @@ class runner {
   constexpr runner() {
     std::cout << "UT starts ========================================================"
                  "=============";
-  };
+  }
   constexpr runner(TReporter reporter, std::size_t suites_size)
       : reporter_{std::move(reporter)}, suites_(suites_size) {}
 
@@ -2621,7 +2621,7 @@ constexpr auto operator""_b(const char* name, decltype(sizeof("")) size) {
     return "rd";
   }
   return "th";
-};
+}
 
 template <class TArg>
 inline std::string format_test_parameter([[maybe_unused]] const TArg& arg,
