@@ -103,7 +103,7 @@
 #if __has_include(<source_location>)
 #include <source_location>
 #endif
-#endif // cxx modules
+#endif  // cxx modules
 
 struct unique_name_for_auto_detect_prefix_and_suffix_length_0123456789_struct_ {
 };
@@ -679,7 +679,9 @@ struct fatal_;
 
 struct fatal {
   template <class T>
-  [[nodiscard]] auto operator()(const T& t, const reflection::source_location& sl = reflection::source_location::current()) const {
+  [[nodiscard]] auto operator()(
+      const T& t, const reflection::source_location& sl =
+                      reflection::source_location::current()) const {
     return detail::fatal_{t, sl};
   }
 };
@@ -788,9 +790,7 @@ struct cfg {
     if (argc > 0 && argv != nullptr) {
       cfg::largc = argc;
       cfg::largv = argv;
-    }
-    else
-    {
+    } else {
       cfg::largc = 0;
       cfg::largv = nullptr;
     }
@@ -1423,13 +1423,15 @@ class printer {
   template <class TLhs, class TRhs>
   auto& operator<<(const detail::and_<TLhs, TRhs>& op) {
     return (*this << color(op) << '(' << op.lhs() << color(op) << " and "
-                  << op.rhs() << color(op) << ')') << colors_.none;
+                  << op.rhs() << color(op) << ')')
+           << colors_.none;
   }
 
   template <class TLhs, class TRhs>
   auto& operator<<(const detail::or_<TLhs, TRhs>& op) {
     return (*this << color(op) << '(' << op.lhs() << color(op) << " or "
-                  << op.rhs() << color(op) << ')') << colors_.none;
+                  << op.rhs() << color(op) << ')')
+           << colors_.none;
   }
 
   template <class T>
@@ -1605,7 +1607,8 @@ class reporter_junit {
   static constexpr StatusType PASSED = StatusType::PASSED;
   static constexpr StatusType FAILED = StatusType::FAILED;
   static constexpr StatusType SKIPPED = StatusType::SKIPPED;
-  inline static const std::string statusStrings[] = { "UNDEFINED", "FAILED", "SKIPPED", "PASSED" };
+  inline static const std::string statusStrings[] = {"UNDEFINED", "FAILED",
+                                                     "SKIPPED", "PASSED"};
 
   struct test_result {
     std::string test_name;
@@ -1628,7 +1631,8 @@ class reporter_junit {
     test_result(test_result&&) noexcept = default;
     test_result& operator=(test_result&&) noexcept = default;
     test_result& add_child(std::string name) {
-      children.emplace_back(std::make_unique<test_result>(std::move(name), this));
+      children.emplace_back(
+          std::make_unique<test_result>(std::move(name), this));
       return *children.back();
     }
   };
@@ -1657,9 +1661,9 @@ class reporter_junit {
 
   void count_result() {
     current_node_->run_stop = clock_ref::now();
-    current_node_->status =
-        current_node_->fails > 0
-        ? FAILED : (current_node_->skipped ? SKIPPED : PASSED);
+    current_node_->status = current_node_->fails > 0
+                                ? FAILED
+                                : (current_node_->skipped ? SKIPPED : PASSED);
     auto parent = current_node_->parent;
     if (parent != nullptr) {
       parent->n_tests += 1LU;
@@ -1675,8 +1679,7 @@ class reporter_junit {
   }
 
   inline std::string getLeadingSpace() {
-    return layer_ > 0 ? "\n" + std::string(2 * (layer_ - 1), ' ')
-                      : "\n";
+    return layer_ > 0 ? "\n" + std::string(2 * (layer_ - 1), ' ') : "\n";
   }
 
  public:
@@ -1712,7 +1715,8 @@ class reporter_junit {
   }
 
   auto on(events::suite_begin suite) -> void {
-    suites_results_.emplace_back(std::make_unique<test_result>((std::string)suite.name));
+    suites_results_.emplace_back(
+        std::make_unique<test_result>((std::string)suite.name));
     current_node_ = suites_results_.back().get();
   }
 
@@ -1734,8 +1738,7 @@ class reporter_junit {
     if (report_type_ == CONSOLE) {
       if (current_node_->fails > 0) {
         lcout_ << ss_out_.str();
-      }
-      else if (detail::cfg::show_successful_tests) {
+      } else if (detail::cfg::show_successful_tests) {
         if (!current_node_->children.empty()) {
           ss_out_ << getLeadingSpace();
           ss_out_ << "Running test \"" << test_event.name << "\" ... ";
@@ -1792,7 +1795,8 @@ class reporter_junit {
     }
     if (detail::cfg::abort_early ||
         current_node_->fails >= detail::cfg::abort_after_n_failures) {
-      std::cerr << "early abort for test : " << current_node_->test_name << "after ";
+      std::cerr << "early abort for test : " << current_node_->test_name
+                << "after ";
       std::cerr << current_node_->fails << " failures total." << std::endl;
       std::exit(-1);
     }
@@ -1826,7 +1830,8 @@ class reporter_junit {
     }
     if (detail::cfg::abort_early ||
         current_node_->fails >= detail::cfg::abort_after_n_failures) {
-      std::cerr << "early abort for test : " << current_node_->test_name << "after ";
+      std::cerr << "early abort for test : " << current_node_->test_name
+                << "after ";
       std::cerr << current_node_->fails << " failures total." << std::endl;
       std::exit(-1);
     }
@@ -1834,7 +1839,8 @@ class reporter_junit {
 
   auto on(const events::fatal_assertion&) -> void {
     TPrinter ss{};
-    ss << ss_out_.str() << "\n=> " << color_.fail << "terminated for the fatal issue" << color_.none;
+    ss << ss_out_.str() << "\n=> " << color_.fail
+       << "terminated for the fatal issue" << color_.none;
     current_node_->report_string += ss.str();
     reset_printer();
     if (report_type_ == CONSOLE) {
@@ -1896,11 +1902,10 @@ class reporter_junit {
             << color_.none;
       } else if (suite_result->assertions || suite_result->n_tests ||
                  suite_result->skipped) {
-        out_stream
-            << color_.pass << "\nSuite '" << suite_result->test_name
-            << "': all tests passed" << color_.none << " ("
-            << suite_result->assertions << " asserts in "
-            << suite_result->n_tests << " tests)";
+        out_stream << color_.pass << "\nSuite '" << suite_result->test_name
+                   << "': all tests passed" << color_.none << " ("
+                   << suite_result->assertions << " asserts in "
+                   << suite_result->n_tests << " tests)";
       }
       if (suite_result->skipped) {
         std::cout << "; " << color_.skip << suite_result->skipped
@@ -2016,8 +2021,9 @@ class runner {
 
  public:
   constexpr runner() {
-    std::cout << "UT starts ========================================================"
-                 "=============";
+    std::cout
+        << "UT starts ========================================================"
+           "=============";
   };
   constexpr runner(TReporter reporter, std::size_t suites_size)
       : reporter_{std::move(reporter)}, suites_(suites_size) {}
@@ -2132,7 +2138,7 @@ class runner {
       }
 #endif
 
-      if (not--level_) {
+      if (not --level_) {
         reporter_.on(events::test_end{.type = test.type, .name = test.name});
       } else {  // N.B. prev. only root-level tests were signalled on finish
         if constexpr (requires {
@@ -2260,7 +2266,8 @@ struct test {
   test(std::string_view t, const char* s) : type(t), name(s) {}
   template <std::size_t N>
   test(std::string_view t, const char (&s)[N]) : type(t), name(s) {}
-  test(std::string_view t, std::string&& s) : type(t), backingName(std::move(s)), name(*backingName) {}
+  test(std::string_view t, std::string&& s)
+      : type(t), backingName(std::move(s)), name(*backingName) {}
 
   template <class... Ts>
   constexpr auto operator=(test_location<void (*)()> _test) {
@@ -2424,7 +2431,8 @@ struct fatal_ : op {
     if (static_cast<bool>(expr_)) {
     } else {
       cfg::wip = true;
-      void(on<TExpr>(events::assertion<TExpr>{.expr = expr_, .location = location}));
+      void(on<TExpr>(
+          events::assertion<TExpr>{.expr = expr_, .location = location}));
       on<TExpr>(events::fatal_assertion{});
     }
     return static_cast<bool>(expr_);
@@ -2632,8 +2640,8 @@ inline std::string format_test_parameter([[maybe_unused]] const TArg& arg,
 template <class F>
   requires(std::integral<F> || std::floating_point<F>) &&
           (!std::same_as<F, bool>)
-inline std::string
-    format_test_parameter(const F& arg, [[maybe_unused]] const int counter) {
+inline std::string format_test_parameter(const F& arg,
+                                         [[maybe_unused]] const int counter) {
   std::ostringstream oss;
   oss << arg;
   return oss.str();

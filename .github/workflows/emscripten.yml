@@ -43,6 +43,8 @@ jobs:
       - name: configure
         run: |
           source ~/emsdk/emsdk_env.sh
+          command -v cmake
+          cmake --version
           emcmake cmake -S . -B build -DCMAKE_CXX_STANDARD=17 -DCMAKE_BUILD_TYPE=Debug -DBOOST_UT_ENABLE_RUN_AFTER_BUILD=NO --log-level=DEBUG -DFETCHCONTENT_QUIET=OFF
 
 
@@ -55,3 +57,9 @@ jobs:
         run: |
           source ~/emsdk/emsdk_env.sh
           ctest --test-dir build --build-config Debug -j4 --verbose
+
+      - name: Diagnose Gherkin failure
+        if: ${{ failure() }}
+        run: |
+          source ~/emsdk/emsdk_env.sh
+          ctest --test-dir build --verbose --rerun-failed --output-on-failure
