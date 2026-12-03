@@ -56,7 +56,7 @@ else()
   example(cfg/parallel_runner parallel_runner)
 endif()
 
-if(NOT WIN32)
+if(NOT WIN32 AND NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
   example(abort abort)
 endif()
 
@@ -76,7 +76,9 @@ example(filter filter)
 
 if(NOT WIN32 AND "${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
   example(gherkin gherkin)
-  example(gherkin gherkin_feature --feature "${CMAKE_CURRENT_SOURCE_DIR}/gherkin.feature")
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+    example(gherkin gherkin_feature --feature "${CMAKE_CURRENT_SOURCE_DIR}/gherkin.feature")
+  endif()
 endif()
 
 example(hello_world hello_world)
