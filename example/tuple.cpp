@@ -7,6 +7,7 @@
 #include <string>
 #include <tuple>
 
+namespace {
 void test_optional() {
   using namespace boost::ut;
 
@@ -37,13 +38,12 @@ void test_optional() {
   expect(!opt);
 }
 
-namespace {
 std::optional<std::tuple<int, std::string>> findUserById(int id) {
   if (id == 42) {
-    return std::make_tuple(42, "Alice");
-  } else {
-    return std::nullopt;
+    return std::tuple(42, "Alice");
   }
+
+  return std::nullopt;
 }
 
 std::tuple<double, char, std::string> get_student(int id) {
@@ -90,7 +90,7 @@ int main() {
             << "GPA: " << std::get<0>(student0) << ", "
             << "grade: " << std::get<1>(student0) << ", "
             << "name: " << std::get<2>(student0) << '\n';
-  expect(std::tuple_size<decltype(student0)>::value == 3);
+  expect(std::tuple_size_v<decltype(student0)> == 3);
   expect(std::get<2>(student0) == "Lisa Simpson");
 
   const auto student1 = get_student(1);
@@ -124,11 +124,9 @@ int main() {
   std::set<S> set_of_s;
 
   S value{42, "Test", 3.14};
-  std::set<S>::iterator iter;
-  bool is_inserted{};
 
   // Unpack a pair:
-  std::tie(iter, is_inserted) = set_of_s.insert(value);
+  auto [iter, is_inserted] = set_of_s.insert(value);
   expect(is_inserted);
 
   // std::tie and structured bindings:
@@ -163,7 +161,7 @@ int main() {
   // test std::optional<std::tuple<>>
   {
     auto result = findUserById(42);
-    //FIXME: expect(result);
+    expect(result);
     if (result) {
       // To unpack, use *result or result.value().
       auto [userId, username] = *result;  // unpack the tuple
@@ -171,6 +169,8 @@ int main() {
     } else {
       std::cout << "User not found.\n";
     }
+    expect(static_cast<bool>(result));
+    expect(!!result);
     expect(result != std::nullopt);
   }
 
