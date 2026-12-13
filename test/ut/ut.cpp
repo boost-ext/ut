@@ -15,9 +15,11 @@
 #include <iostream>
 #include <map>
 #include <numeric>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -650,6 +652,30 @@ int main() {  // NOLINT(readability-function-size)
       test_assert("(not 1 == 2 and str == str2)" ==
                   to_string(not(1_i == 2) and ("str"sv == "str2"sv)));
       test_assert("lhs == rhs" == to_string("lhs"_b == "rhs"_b));
+    }
+
+    {
+      const std::optional<int> empty;
+      const std::optional<int> value{42};
+
+      test_assert("false" == to_string(empty));
+      test_assert("true" == to_string(value));
+    }
+
+    {
+      using user = std::tuple<int, std::string>;
+
+      const std::optional<user> empty;
+      const std::optional<user> value{user{42, "Alice"}};
+
+      test_assert("false" == to_string(empty));
+      test_assert("true" == to_string(value));
+    }
+
+    {
+      const custom_non_printable_type value{42};
+
+      test_assert("<unprintable>" == to_string(value));
     }
 
     {

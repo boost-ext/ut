@@ -1356,7 +1356,16 @@ class printer {
 
   template <class T>
   auto& operator<<(const T& t) {
-    out_ << detail::get(t);
+    decltype(auto) value = detail::get(t);
+
+    if constexpr (concepts::ostreamable<decltype(value)>) {
+      out_ << value;
+    } else if constexpr (requires { static_cast<bool>(value); }) {
+      out_ << static_cast<bool>(value);
+    } else {
+      out_ << "<unprintable>";
+    }
+
     return *this;
   }
 

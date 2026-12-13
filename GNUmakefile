@@ -59,7 +59,7 @@ all: .init compile_commands.json ## Make all with cmake workflow preset
 	touch $@
 
 check: .init compile_commands.json ## Run clang-tidy on examples
-	run-clang-tidy examples
+	run-clang-tidy example
 
 .PHONY: compile_commands.json
 compile_commands.json: $(_build_path)/compile_commands.json
