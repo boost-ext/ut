@@ -2037,7 +2037,7 @@ class runner {
     std::cout
         << "UT starts ========================================================"
            "=============";
-  };
+  }
   constexpr runner(TReporter reporter, std::size_t suites_size)
       : reporter_{std::move(reporter)}, suites_(suites_size) {}
 
