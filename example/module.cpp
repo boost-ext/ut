@@ -5,6 +5,12 @@
 // (See accompanying file LICENSE_1_0.txt or copy at
 // http://www.boost.org/LICENSE_1_0.txt)
 //
+
+// NOTE: Only to test what happens if already included by an other library header!
+#ifdef BOOST_UT_TEST_INCLUDE_BEFORE_IMPORT
+#include <boost/ut.hpp>
+#endif
+
 import boost.ut;
 
 import std;

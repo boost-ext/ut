@@ -105,6 +105,7 @@ example(tag tag)
 example(terse terse)
 example(test _test)
 example(tmp tmp)
+example(tuple tuple)
 example(using using)
 
 if(TARGET Boost::ut_module)

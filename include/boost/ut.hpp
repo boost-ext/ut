@@ -1356,7 +1356,16 @@ class printer {
 
   template <class T>
   auto& operator<<(const T& t) {
-    out_ << detail::get(t);
+    decltype(auto) value = detail::get(t);
+
+    if constexpr (concepts::ostreamable<decltype(value)>) {
+      out_ << value;
+    } else if constexpr (requires { static_cast<bool>(value); }) {
+      out_ << static_cast<bool>(value);
+    } else {
+      out_ << "<unprintable>";
+    }
+
     return *this;
   }
 
@@ -2024,7 +2033,7 @@ class runner {
     std::cout
         << "UT starts ========================================================"
            "=============";
-  };
+  }
   constexpr runner(TReporter reporter, std::size_t suites_size)
       : reporter_{std::move(reporter)}, suites_(suites_size) {}
 
@@ -2629,7 +2638,7 @@ constexpr auto operator""_b(const char* name, decltype(sizeof("")) size) {
     return "rd";
   }
   return "th";
-};
+}
 
 template <class TArg>
 inline std::string format_test_parameter([[maybe_unused]] const TArg& arg,
