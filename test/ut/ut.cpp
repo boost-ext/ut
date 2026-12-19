@@ -702,6 +702,29 @@ int main() {  // NOLINT(readability-function-size)
     }
 
     {
+      std::stringstream output{};
+      auto* old_cout = std::cout.rdbuf(output.rdbuf());
+      auto* old_cerr = std::cerr.rdbuf(output.rdbuf());
+      {
+        reporter_junit<> reporter{};
+        reporter.on(events::run_begin{});
+        reporter.on(events::test_begin{.name = "mixed"});
+        reporter.on(events::assertion_fail<bool>{.expr = false});
+        reporter.on(events::exception{"after check"});
+        reporter.on(events::test_end{});
+        reporter.on(events::summary{});
+      }
+      std::cout.rdbuf(old_cout);
+      std::cerr.rdbuf(old_cerr);
+
+      const auto text = output.str();
+      test_assert(text.find("test condition:") != std::string::npos);
+      test_assert(text.find("test condition:") == text.rfind("test condition:"));
+      test_assert(text.find("after check") != std::string::npos);
+      test_assert(text.find("asserts: 2 | 0 passed") != std::string::npos);
+    }
+
+    {
       test_runner run;
       auto& reporter = run.reporter_;
       run.run_ = true;
