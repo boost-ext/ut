@@ -7,26 +7,20 @@
 //
 #include <boost/ut.hpp>
 #include <complex>
-#include <concepts>
 #include <ranges>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <type_traits>
 #include <vector>
 
-namespace boost::inline ext::ut {
-
-namespace {
-template <std::floating_point F>
-std::string format_test_parameter(const std::complex<F>& arg,
-                                  [[maybe_unused]] const int counter) {
+template <>
+std::string boost::ut::format_test_parameter(const std::complex<double>& arg,
+                                             int) {
   std::ostringstream oss;
   oss << arg.real() << '+' << arg.imag() << 'i';
   return oss.str();
 }
-}  // namespace
-
-}  // namespace boost::inline ext::ut
 
 int main() {
   using namespace boost::ut;
@@ -79,12 +73,11 @@ int main() {
   // When using the alternative syntax, the test names are extended based on the
   // test parameters (to ensure uniqueness). Here, for simple built-in types,
   // the parameter value is printed, while other types are simply enumerated.
-  // Without the `format_test_parameter` overload above, the test names for the
-  // test below would be:
+  // Without the specialization above, the test names would be:
   //   "parameterized test names (42, int)"
   //   "parameterized test names (true, bool)"
   //   "parameterized test names (3rd parameter, std::complex<double>)"
-  // However, since the overload for std::complex is available, the third test name becomes:
+  // With the specialization for std::complex<double>, the third name becomes:
   //   "parameterized test names (1.5+2i, std::complex<double>)"
   "parameterized test names"_test = []<class TArg>([[maybe_unused]] TArg arg) {
     expect(true);
