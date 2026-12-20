@@ -1894,7 +1894,10 @@ class reporter_junit {
 
   inline void print_duration(auto& printer) const noexcept {
     if (detail::cfg::show_duration) {
-      printer << "after " << get_duration(current_node_) << " seconds ";
+      // Console diagnostics are emitted before count_result records run_stop.
+      const std::chrono::duration<double> elapsed =
+          clock_ref::now() - current_node_->run_start;
+      printer << "after " << elapsed.count() << " seconds ";
     }
   }
 

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <any>
 #include <array>
+#include <chrono>
 #include <complex>
 #include <cstdlib>
 #include <iostream>
@@ -19,6 +20,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -748,6 +750,31 @@ int main() {  // NOLINT(readability-function-size)
       test_assert(text.find("test condition:") == text.rfind("test condition:"));
       test_assert(text.find("after check") != std::string::npos);
       test_assert(text.find("asserts: 2 | 0 passed") != std::string::npos);
+    }
+
+    {
+      std::stringstream output{};
+      auto* old_cout = std::cout.rdbuf(output.rdbuf());
+      const auto duration = std::exchange(detail::cfg::show_duration, true);
+      const auto success =
+          std::exchange(detail::cfg::show_successful_tests, true);
+      {
+        reporter_junit<> reporter{};
+        reporter.on(events::run_begin{});
+        reporter.on(events::test_begin{.name = "timed"});
+        std::this_thread::sleep_for(std::chrono::milliseconds{2});
+        reporter.on(events::test_end{.name = "timed"});
+      }
+      detail::cfg::show_successful_tests = success;
+      detail::cfg::show_duration = duration;
+      std::cout.rdbuf(old_cout);
+
+      const auto text = output.str();
+      const auto pos = text.find("after ");
+      test_assert(pos != std::string::npos);
+      double seconds{};
+      std::istringstream{text.substr(pos + 6)} >> seconds;
+      test_assert(seconds > 0.0);
     }
 
     {
