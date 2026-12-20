@@ -1790,6 +1790,9 @@ class reporter_junit {
 
   auto on(events::exception exception) -> void {
     current_node_->fails++;
+    current_node_->assertions++;
+    // Keep all failures for JUnit, but only print the new one on the console.
+    const auto start = current_node_->report_string.size();
     current_node_->report_string += color_.fail;
     current_node_->report_string += "Unexpected exception with message:\n";
     current_node_->report_string += exception.what();
@@ -1800,7 +1803,8 @@ class reporter_junit {
       lcout_ << color_.fail << "FAILED " << color_.none;
       print_duration(lcout_);
       lcout_ << '\n';
-      lcout_ << current_node_->report_string << '\n';
+      lcout_ << std::string_view{current_node_->report_string}.substr(start)
+             << '\n';
     }
     if (detail::cfg::abort_early ||
         current_node_->fails >= detail::cfg::abort_after_n_failures) {
