@@ -533,6 +533,17 @@ int main() {  // NOLINT(readability-function-size)
       static_assert(10'000 == 10'000_i);
       static_assert(42'000'000 == 42'000'000_i);
       static_assert(9'999 == 9'999_i);
+      static_assert(0x0 == 0x0_i);
+      static_assert(0x11 == 0x11_i);
+      static_assert(-0x11 == -0x11_i);
+      static_assert(0x12345678 == 0x12345678_i);
+      static_assert(0x9abcdef == 0x9abcdef_i);
+      static_assert(0X9ABCDEF == 0X9ABCDEF_i);
+      static_assert(0x7fff'ffff == 0x7fff'ffff_i);
+      static_assert(0x7f == 0x7f_i8);
+      static_assert(0xffu == 0xff_u8);
+      static_assert(0xffff'ffffu == 0xffff'ffff_u);
+      static_assert(0xffff'ffff'ffff'ffffu == 0xffff'ffff'ffff'ffff_u64);
       static_assert(42 == 42_i);
       static_assert(-42 == -42_i);
       static_assert(-42 == -42_i);

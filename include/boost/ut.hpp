@@ -377,15 +377,34 @@ template <class T, class TExp>
 
 template <class T, char... Cs>
 [[nodiscard]] constexpr auto num() -> T {
-  static_assert(
-      ((Cs == '.' or Cs == '\'' or (Cs >= '0' and Cs <= '9')) and ...));
+  constexpr const std::array cs{Cs...};
   T result{};
-  for (const char c : std::array{Cs...}) {
-    if (c == '.') {
-      break;
+  if constexpr (cs.size() > 2u and cs[0] == '0' and
+                (cs[1] == 'x' or cs[1] == 'X')) {
+    // The compiler only accepts hex digits, digit separators and, for floating
+    // point literals, '.', 'p' and signs after the prefix.
+    static_assert(((Cs != '.' and Cs != 'p' and Cs != 'P') and ...),
+                  "hexadecimal floating point literals are not supported");
+    for (auto i = 2u; i < cs.size(); ++i) {
+      const char c = cs[i];
+      if (c >= '0' and c <= '9') {
+        result = result * T(16) + T(c - '0');
+      } else if (c >= 'a' and c <= 'f') {
+        result = result * T(16) + T(c - 'a' + 10);
+      } else if (c >= 'A' and c <= 'F') {
+        result = result * T(16) + T(c - 'A' + 10);
+      }
     }
-    if (c >= '0' and c <= '9') {
-      result = result * T(10) + T(c - '0');
+  } else {
+    static_assert(
+        ((Cs == '.' or Cs == '\'' or (Cs >= '0' and Cs <= '9')) and ...));
+    for (const char c : cs) {
+      if (c == '.') {
+        break;
+      }
+      if (c >= '0' and c <= '9') {
+        result = result * T(10) + T(c - '0');
+      }
     }
   }
   return result;
