@@ -357,6 +357,9 @@ Completed =====================================================================
 
 > https://godbolt.org/z/xohGacdWc
 
+> On failure, `expect(fatal(...))` stops before it can print a message streamed afterward.
+> To print the message first, use `expect(1 == 2_i) << "expected two" << fatal;`
+
 > But my expression is more complex than just simple comparisons.
 > Not a problem, logic operators are also supported in the `expect` 👍.
 
@@ -2221,6 +2224,9 @@ All tests passed (2 asserts in 2 tests)
 * Type safety will be ignored
 
 ```cpp
+#include <boost/ut.hpp>
+#include <vector>
+
 #define EXPECT(...) ::boost::ut::expect(::boost::ut::that % __VA_ARGS__)
 #define SUITE       ::boost::ut::suite _ = []
 #define TEST(name)  ::boost::ut::detail::test{"test", name} = [=]() mutable
@@ -2239,7 +2245,7 @@ int main() {
   TEST("vector") {
     std::vector<int> v(5);
 
-   EXPECT(fatal(5u == std::size(v))) << "fatal";
+    EXPECT(5u == std::size(v)) << "unexpected vector size" << ::boost::ut::fatal;
 
     TEST("resize bigger") {
       v.resize(10);
@@ -2250,7 +2256,10 @@ int main() {
 ```
 
 ```
-All tests passed (4 asserts in 3 tests)
+UT starts =====================================================================
+Suite 'global': all tests passed (3 asserts in 2 tests)
+Suite 'unnamed suite': all tests passed (1 asserts in 1 tests)
+Completed =====================================================================
 ```
 
 > https://godbolt.org/z/WcEKTr
