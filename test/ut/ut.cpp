@@ -646,6 +646,15 @@ int main() {  // NOLINT(readability-function-size)
     }
 
     {
+      static_assert(eq(U'a', U'a'));
+      static_assert(neq(U'a', U'b'));
+      test_assert("97 == 98" == to_string(eq(U'a', U'b')));
+      test_assert("128578 != 0" == to_string(neq(U'\U0001F642', U'\0')));
+      test_assert("a" == to_string('a'));
+      test_assert("true" == to_string(true));
+    }
+
+    {
       test_assert("0 == 0" == to_string(0_s == _s(0)));
       test_assert("0 != 0" == to_string(0_s != _s(0)));
       test_assert("0 < 0" == to_string(0_s < _s(0)));
