@@ -917,6 +917,16 @@ template <class T>
 }
 
 template <class T>
+[[nodiscard]] constexpr auto printable_value(const T& t) {
+  if constexpr (std::is_same_v<T, char32_t>) {
+    // C++20 deletes char32_t insertion into narrow streams.
+    return static_cast<std::uint_least32_t>(t);
+  } else {
+    return detail::get(t);
+  }
+}
+
+template <class T>
 struct type_ : op {
   template <class TOther>
   // NOLINTNEXTLINE(readability-const-return-type)
@@ -1351,7 +1361,7 @@ struct is_stream_insertable : std::false_type {};
 template <typename T>
 struct is_stream_insertable<
     T, std::void_t<decltype(std::declval<std::ostream&>()
-                            << detail::get(std::declval<T>()))>>
+                            << detail::printable_value(std::declval<T>()))>>
     : std::true_type {};
 template <typename T>
 inline constexpr bool is_stream_insertable_v = is_stream_insertable<T>::value;
@@ -1375,7 +1385,7 @@ class printer {
 
   template <class T>
   auto& operator<<(const T& t) {
-    decltype(auto) value = detail::get(t);
+    decltype(auto) value = detail::printable_value(t);
 
     if constexpr (concepts::ostreamable<decltype(value)>) {
       out_ << value;
