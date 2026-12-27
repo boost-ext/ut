@@ -7,7 +7,7 @@
 //
 
 // NOTE: Only to test what happens if already included by an other library header!
-#ifdef BOOST_UT_TEST_INCLUDE_BEFORE_IMPORT
+#ifdef BOOST_UT_ATTACH_TO_GLOBAL_MODULE
 #include <boost/ut.hpp>
 #endif
 
