@@ -1422,6 +1422,30 @@ int main() {  // NOLINT(readability-function-size)
     {
       test_cfg = fake_cfg{};
 
+      const std::string text{"abcd"};
+      test_assert(eq(text, "abcd"));
+      test_assert(neq("abc", text));
+      test_assert(lt("abc", text));
+      test_assert(le(text, "abcd"));
+      test_assert(gt(text, "abc"));
+      test_assert(ge("abcd", text));
+
+      const char unterminated[] = {'a', 'b', 'c', 'd'};
+      test_assert(eq(unterminated, text));
+      test_assert(eq(text, "abcd\0extra"));
+
+      char buffer[] = "abc";
+      const auto comparison = eq(buffer, std::string_view{"abcd"});
+      buffer[0] = 'x';
+      expect(comparison);
+      test_assert(1 == std::size(test_cfg.assertion_calls));
+      test_assert(not test_cfg.assertion_calls[0].result);
+      test_assert("abc == abcd" == test_cfg.assertion_calls[0].expr);
+    }
+
+    {
+      test_cfg = fake_cfg{};
+
       expect(std::vector<int>{} == std::vector<int>{});
       expect(std::vector{'a', 'b'} == std::vector{'a', 'b'});
       expect(std::vector{1, 2, 3} == std::vector{1, 2});
