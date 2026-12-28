@@ -1645,8 +1645,8 @@ class reporter_junit {
   static constexpr StatusType PASSED = StatusType::PASSED;
   static constexpr StatusType FAILED = StatusType::FAILED;
   static constexpr StatusType SKIPPED = StatusType::SKIPPED;
-  inline static const std::string statusStrings[] = {"UNDEFINED", "FAILED",
-                                                     "SKIPPED", "PASSED"};
+  inline static const std::string statusStrings[4] = {"UNDEFINED", "FAILED",
+                                                      "SKIPPED", "PASSED"};
 
   struct test_result {
     std::string test_name;
@@ -2855,7 +2855,7 @@ namespace terse {
 #pragma clang diagnostic ignored "-Wunused-comparison"
 #endif
 
-[[maybe_unused]] constexpr struct placeholder_gcc_t {
+[[maybe_unused]] inline constexpr struct placeholder_gcc_t {
 } _t;
 
 template <class T>
@@ -3156,10 +3156,10 @@ struct suite {
 
 [[maybe_unused]] inline auto log = detail::log{};
 [[maybe_unused]] inline auto that = detail::that_{};
-[[maybe_unused]] constexpr auto test = [](auto&& name) {
+[[maybe_unused]] inline constexpr auto test = [](auto&& name) {
   return detail::test{"test", std::forward<decltype(name)>(name)};
 };
-[[maybe_unused]] constexpr auto should = test;
+[[maybe_unused]] inline constexpr auto should = test;
 [[maybe_unused]] inline auto tag = [](const auto& name) {
   return detail::tag{{name}};
 };
@@ -3217,19 +3217,19 @@ template <class T>
 }
 
 namespace bdd {
-[[maybe_unused]] constexpr auto feature = [](auto&& name) {
+[[maybe_unused]] inline constexpr auto feature = [](auto&& name) {
   return detail::test{"feature", std::forward<decltype(name)>(name)};
 };
-[[maybe_unused]] constexpr auto scenario = [](auto&& name) {
+[[maybe_unused]] inline constexpr auto scenario = [](auto&& name) {
   return detail::test{"scenario", std::forward<decltype(name)>(name)};
 };
-[[maybe_unused]] constexpr auto given = [](auto&& name) {
+[[maybe_unused]] inline constexpr auto given = [](auto&& name) {
   return detail::test{"given", std::forward<decltype(name)>(name)};
 };
-[[maybe_unused]] constexpr auto when = [](auto&& name) {
+[[maybe_unused]] inline constexpr auto when = [](auto&& name) {
   return detail::test{"when", std::forward<decltype(name)>(name)};
 };
-[[maybe_unused]] constexpr auto then = [](auto&& name) {
+[[maybe_unused]] inline constexpr auto then = [](auto&& name) {
   return detail::test{"then", std::forward<decltype(name)>(name)};
 };
 
@@ -4197,10 +4197,10 @@ class steps {
 }  // namespace bdd
 
 namespace spec {
-[[maybe_unused]] constexpr auto describe = [](auto&& name) {
+[[maybe_unused]] inline constexpr auto describe = [](auto&& name) {
   return detail::test{"describe", std::forward<decltype(name)>(name)};
 };
-[[maybe_unused]] constexpr auto it = [](auto&& name) {
+[[maybe_unused]] inline constexpr auto it = [](auto&& name) {
   return detail::test{"it", std::forward<decltype(name)>(name)};
 };
 }  // namespace spec
