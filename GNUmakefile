@@ -31,9 +31,18 @@ ifeq ($(origin CXX),default)
   endif
 endif
 
-export CMAKE_EXPORT_COMPILE_COMMANDS:=YES
-export CMAKE_INSTALL_PREFIX:=$(CURDIR)/stagedir
+# TODO: export CMAKE_CXX_COMPILER_LAUNCHER=ccache
+# TODO: export CMAKE_C_COMPILER_LAUNCHER=ccache
+
+export CMAKE_BUILD_TYPE?=Release
+export CMAKE_CONFIG_TYPE=Release
+export CMAKE_CONFIGURATION_TYPES="Release;Debug"
+export CMAKE_EXPORT_COMPILE_COMMANDS=YES
+export CMAKE_GENERATOR=Ninja
+export CMAKE_INSTALL_PREFIX=$(CURDIR)/stagedir
 export CMAKE_PREFIX_PATH:=$(CURDIR)/stagedir:${CMAKE_PREFIX_PATH}
+
+export CTEST_OUTPUT_ON_FAILURE=YES
 
 PRESET?=release
 IMAGE?=ghcr.io/bemanproject/infra-containers-gcc:trunk
@@ -51,7 +60,7 @@ all: .init compile_commands.json ## Make all with cmake workflow preset
 	cmake -B $(_build_path) -G Ninja -S . \
 		-D BOOST_UT_DISABLE_MODULE=NO \
 		-D BOOST_UT_ENABLE_RUN_AFTER_BUILD=NO \
-		-D CMAKE_BUILD_TYPE=Release \
+		-D BOOST_UT_USE_WARNINGS_AS_ERRORS=NO \
 		-D CMAKE_CXX_STANDARD=26 \
 		-D CMAKE_SKIP_TEST_ALL_DEPENDENCY=NO \
 		-D CMAKE_SKIP_INSTALL_ALL_DEPENDENCY=NO \
@@ -71,7 +80,6 @@ test_installed_version: install ## Test to build with installed cmake config pac
 	cmake -B build/$@ -G Ninja -S test \
 		-D TEST_INSTALLED_VERSION=YES \
 		-D BOOST_UT_ENABLE_RUN_AFTER_BUILD=NO \
-		-D CMAKE_BUILD_TYPE=Release \
 		-D CMAKE_CXX_STANDARD=26 \
 		-D CMAKE_SKIP_TEST_ALL_DEPENDENCY=NO \
 		--debug-find-pkg=ut
