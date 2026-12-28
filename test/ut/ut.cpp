@@ -383,6 +383,33 @@ template <class... Ts>
 static auto ut::cfg<ut::override, Ts...> = fake_cfg{};
 // NOLINTEND(misc-use-anonymous-namespace)
 
+// Keep the comparison temporaries off main's stack in WebAssembly debug builds.
+static void test_char_array_comparisons(fake_cfg& test_cfg) {
+  using namespace ut;
+  test_cfg = fake_cfg{};
+
+  const std::string text{"abcd"};
+  test_assert(eq(text, "abcd"));
+  test_assert(neq("abc", text));
+  test_assert(lt("abc", text));
+  test_assert(le(text, "abcd"));
+  test_assert(gt(text, "abc"));
+  test_assert(ge("abcd", text));
+
+  const char unterminated[] = {'a', 'b', 'c', 'd'};
+  test_assert(eq(unterminated, text));
+  test_assert(eq(text, "abcd\0extra"));
+  test_assert(neq(std::string_view{"abc\0d", 5}, "abc\0d"));
+
+  char buffer[] = "abc";
+  const auto comparison = eq(buffer, std::string_view{"abcd"});
+  buffer[0] = 'x';
+  expect(comparison);
+  test_assert(1 == std::size(test_cfg.assertion_calls));
+  test_assert(not test_cfg.assertion_calls[0].result);
+  test_assert("abc == abcd" == test_cfg.assertion_calls[0].expr);
+}
+
 int main() {  // NOLINT(readability-function-size)
   {
     using namespace ut;
@@ -1419,29 +1446,7 @@ int main() {  // NOLINT(readability-function-size)
       test_assert(not test_cfg.assertion_calls[8].result);
     }
 
-    {
-      test_cfg = fake_cfg{};
-
-      const std::string text{"abcd"};
-      test_assert(eq(text, "abcd"));
-      test_assert(neq("abc", text));
-      test_assert(lt("abc", text));
-      test_assert(le(text, "abcd"));
-      test_assert(gt(text, "abc"));
-      test_assert(ge("abcd", text));
-
-      const char unterminated[] = {'a', 'b', 'c', 'd'};
-      test_assert(eq(unterminated, text));
-      test_assert(eq(text, "abcd\0extra"));
-
-      char buffer[] = "abc";
-      const auto comparison = eq(buffer, std::string_view{"abcd"});
-      buffer[0] = 'x';
-      expect(comparison);
-      test_assert(1 == std::size(test_cfg.assertion_calls));
-      test_assert(not test_cfg.assertion_calls[0].result);
-      test_assert("abc == abcd" == test_cfg.assertion_calls[0].expr);
-    }
+    test_char_array_comparisons(test_cfg);
 
     {
       test_cfg = fake_cfg{};
