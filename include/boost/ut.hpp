@@ -2173,7 +2173,9 @@ class runner {
 
 #if defined(__cpp_exceptions)
       try {
+#endif
         test();
+#if defined(__cpp_exceptions)
       } catch (const std::exception& exception) {
         ++fails_;
         reporter_.on(events::exception{exception.what()});
