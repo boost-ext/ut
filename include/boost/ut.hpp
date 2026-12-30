@@ -1027,6 +1027,19 @@ struct floating_point_constant : op {
   [[nodiscard]] constexpr auto get() const { return value; }
 };
 
+template <class TOther, class T>
+[[nodiscard]] constexpr const T& comparison_arg(const T& arg) {
+  return arg;
+}
+
+// Keep a copy for diagnostics without reading past the end of the array.
+template <class TOther, std::size_t N>
+  requires std::same_as<TOther, std::string> ||
+           std::same_as<TOther, std::string_view>
+[[nodiscard]] constexpr auto comparison_arg(const char (&arg)[N]) {
+  return std::string(arg, std::find(arg, arg + N, '\0'));
+}
+
 template <class TLhs, class TRhs>
 struct eq_ : op {
   constexpr eq_(const TLhs& lhs = {}, const TRhs& rhs = {})
@@ -1183,9 +1196,9 @@ struct lt_ : op {
           if constexpr (type_traits::has_static_member_object_value_v<TLhs> and
                         type_traits::has_static_member_object_value_v<TRhs>) {
 #if defined(_MSC_VER) && !defined(__clang__)
-            // for some reason, accessing the static member via :: does not compile on MSVC,
-            // and the next line does not compile on clang, so we have to use the ifdef here
-            return lhs.value < rhs.value;
+            // Keep the MSVC workaround for qualified static member access.
+            // Parentheses keep '<' from starting a template argument list.
+            return (lhs.value) < (rhs.value);
 #else
             return TLhs::value < TRhs::value;
 #endif
@@ -3173,7 +3186,8 @@ template <class TLhs, class TRhs>
   requires type_traits::is_stream_insertable_v<TLhs> &&
            type_traits::is_stream_insertable_v<TRhs>
 [[nodiscard]] constexpr auto eq(const TLhs& lhs, const TRhs& rhs) {
-  return detail::eq_{lhs, rhs};
+  return detail::eq_{detail::comparison_arg<TRhs>(lhs),
+                     detail::comparison_arg<TLhs>(rhs)};
 }
 template <class TLhs, class TRhs, class TEpsilon>
   requires type_traits::is_stream_insertable_v<TLhs> &&
@@ -3186,31 +3200,36 @@ template <class TLhs, class TRhs>
   requires type_traits::is_stream_insertable_v<TLhs> &&
            type_traits::is_stream_insertable_v<TRhs>
 [[nodiscard]] constexpr auto neq(const TLhs& lhs, const TRhs& rhs) {
-  return detail::neq_{lhs, rhs};
+  return detail::neq_{detail::comparison_arg<TRhs>(lhs),
+                      detail::comparison_arg<TLhs>(rhs)};
 }
 template <class TLhs, class TRhs>
   requires type_traits::is_stream_insertable_v<TLhs> &&
            type_traits::is_stream_insertable_v<TRhs>
 [[nodiscard]] constexpr auto gt(const TLhs& lhs, const TRhs& rhs) {
-  return detail::gt_{lhs, rhs};
+  return detail::gt_{detail::comparison_arg<TRhs>(lhs),
+                     detail::comparison_arg<TLhs>(rhs)};
 }
 template <class TLhs, class TRhs>
   requires type_traits::is_stream_insertable_v<TLhs> &&
            type_traits::is_stream_insertable_v<TRhs>
 [[nodiscard]] constexpr auto ge(const TLhs& lhs, const TRhs& rhs) {
-  return detail::ge_{lhs, rhs};
+  return detail::ge_{detail::comparison_arg<TRhs>(lhs),
+                     detail::comparison_arg<TLhs>(rhs)};
 }
 template <class TLhs, class TRhs>
   requires type_traits::is_stream_insertable_v<TLhs> &&
            type_traits::is_stream_insertable_v<TRhs>
 [[nodiscard]] constexpr auto lt(const TLhs& lhs, const TRhs& rhs) {
-  return detail::lt_{lhs, rhs};
+  return detail::lt_{detail::comparison_arg<TRhs>(lhs),
+                     detail::comparison_arg<TLhs>(rhs)};
 }
 template <class TLhs, class TRhs>
   requires type_traits::is_stream_insertable_v<TLhs> &&
            type_traits::is_stream_insertable_v<TRhs>
 [[nodiscard]] constexpr auto le(const TLhs& lhs, const TRhs& rhs) {
-  return detail::le_{lhs, rhs};
+  return detail::le_{detail::comparison_arg<TRhs>(lhs),
+                     detail::comparison_arg<TLhs>(rhs)};
 }
 
 template <class T>
